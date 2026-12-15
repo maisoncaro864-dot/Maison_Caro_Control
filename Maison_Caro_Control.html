@@ -1,0 +1,2239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAISON CARO | Panel de Control Administrativo</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        boutique: {
+                            bg: '#FAF9F6',
+                            card: '#FFFFFF',
+                            border: '#E7E3DC',
+                            ink: '#18181B',
+                            muted: '#71717A',
+                            gold: '#B48A4E',
+                            goldLight: '#F6F1E8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-boutique-bg text-boutique-ink font-sans antialiased selection:bg-boutique-ink selection:text-white">
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA DE CARGA INICIAL (VERIFICANDO SESIÓN FIREBASE)               -->
+    <!-- ===================================================================== -->
+    <div id="bootLoader" class="fixed inset-0 z-50 bg-boutique-bg flex flex-col items-center justify-center gap-3">
+        <div class="w-10 h-10 border-2 border-boutique-gold border-t-transparent rounded-full animate-spin"></div>
+        <p class="font-serif text-lg tracking-widest text-boutique-ink">MAISON CARO</p>
+        <p class="text-xs text-boutique-muted">Conectando con Firebase...</p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 1: INICIO DE SESIÓN EXCLUSIVO (SIN REGISTRO DE CUENTAS)      -->
+    <!-- ===================================================================== -->
+    <section id="authScreen" class="hidden min-h-screen flex items-center justify-center p-4 bg-boutique-bg">
+        <div class="w-full max-w-md bg-white border border-boutique-border rounded-3xl shadow-sm p-7 sm:p-10 space-y-6">
+            <!-- Marca -->
+            <div class="text-center space-y-1.5">
+                <span class="inline-block text-[11px] font-semibold uppercase tracking-[0.25em] text-boutique-gold">Plataforma Interna</span>
+                <h1 class="font-serif text-3xl font-semibold tracking-widest text-boutique-ink">MAISON CARO</h1>
+                <p class="text-xs text-boutique-muted">Acceso exclusivo para socios administradores</p>
+            </div>
+
+            <!-- Banner de Error de Autenticación -->
+            <div id="authErrorBox" class="hidden rounded-2xl bg-red-50 border border-red-200 p-3.5 text-xs text-red-800 flex items-start gap-2.5">
+                <i data-lucide="alert-circle" class="w-4 h-4 text-red-600 shrink-0 mt-0.5"></i>
+                <p id="authErrorText"></p>
+            </div>
+
+            <!-- Formulario Iniciar Sesión -->
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="loginEmail" class="block text-xs font-semibold uppercase tracking-wider text-boutique-muted mb-1.5">Correo Electrónico</label>
+                    <input type="email" id="loginEmail" required placeholder="socio@maisoncaro.com" class="w-full px-4 py-3 rounded-xl border border-boutique-border bg-boutique-bg/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm transition-all">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="loginPassword" class="block text-xs font-semibold uppercase tracking-wider text-boutique-muted">Contraseña</label>
+                        <button type="button" id="forgotPasswordTriggerBtn" class="text-xs font-medium text-boutique-gold hover:underline">
+                            Olvidé mi contraseña
+                        </button>
+                    </div>
+                    <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-boutique-border bg-boutique-bg/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm transition-all">
+                </div>
+                <button type="submit" id="loginSubmitBtn" class="w-full bg-boutique-ink hover:bg-zinc-800 text-white font-medium py-3.5 rounded-xl transition-all shadow-xs active:scale-[0.99] text-sm">
+                    Iniciar Sesión
+                </button>
+            </form>
+
+            <!-- Separador -->
+            <div class="relative flex items-center justify-center">
+                <div class="border-t border-boutique-border w-full"></div>
+                <span class="bg-white px-3 text-[11px] uppercase tracking-widest text-boutique-muted">o continuar con</span>
+                <div class="border-t border-boutique-border w-full"></div>
+            </div>
+
+            <!-- Botón Google -->
+            <button type="button" id="googleLoginBtn" class="w-full bg-white hover:bg-stone-50 border border-boutique-border text-boutique-ink font-medium py-3 px-4 rounded-xl transition-all flex items-center justify-center gap-2.5 text-sm shadow-2xs">
+                <svg class="w-4 h-4" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                </svg>
+                <span>Continuar con Google</span>
+            </button>
+
+            <p class="text-center text-[11px] text-boutique-muted pt-1">
+                Cuentas habilitadas únicamente desde la consola oficial de Firebase.
+            </p>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 2: PANEL DE CONTROL ADMINISTRATIVO COMPARTIDO                -->
+    <!-- ===================================================================== -->
+    <div id="adminApp" class="hidden min-h-screen flex-col md:flex-row">
+
+        <!-- Barra Superior Móvil -->
+        <header class="md:hidden bg-boutique-ink text-white px-4 py-3.5 flex items-center justify-between sticky top-0 z-30">
+            <div>
+                <h1 class="font-serif text-lg font-semibold tracking-widest">MAISON CARO</h1>
+                <p class="text-[10px] uppercase tracking-widest text-boutique-gold">Firestore en Vivo</p>
+            </div>
+            <button id="mobileMenuBtn" class="p-2 rounded-xl border border-zinc-700 text-white hover:bg-zinc-800" aria-label="Abrir menú">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </header>
+
+        <!-- Overlay Móvil -->
+        <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-40 hidden md:hidden backdrop-blur-xs transition-opacity"></div>
+
+        <!-- BARRA LATERAL IZQUIERDA (ESTÉTICA CARBÓN #18181B) -->
+        <aside id="sidebar" class="fixed md:sticky top-0 left-0 z-50 h-screen w-72 bg-boutique-ink text-zinc-100 flex flex-col justify-between transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out shrink-0 border-r border-zinc-800">
+            
+            <div class="p-5 flex flex-col gap-5 overflow-y-auto flex-1">
+                <!-- Encabezado de Marca -->
+                <div class="flex items-center justify-between pt-1">
+                    <div>
+                        <h1 class="font-serif text-2xl font-semibold tracking-widest text-white">MAISON CARO</h1>
+                        <div class="flex items-center gap-1.5 mt-1">
+                            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <p id="syncLabel" class="text-[11px] uppercase tracking-wider text-zinc-400 font-medium">Firestore en Vivo</p>
+                        </div>
+                    </div>
+                    <button id="closeSidebarBtn" class="md:hidden p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-800">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- a) Botón Principal: + Añadir Categoría -->
+                <button id="openAddCategoryBtn" class="w-full bg-boutique-gold hover:bg-[#a1783f] text-zinc-950 font-semibold py-3 px-4 rounded-xl shadow-sm transition-all flex items-center justify-center gap-2 active:scale-[0.98] text-sm">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>Añadir Categoría</span>
+                </button>
+
+                <!-- Navegación Principal -->
+                <nav class="flex flex-col gap-1.5">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500 px-3 mb-1">Control de Tienda</p>
+                    
+                    <button id="navCatalogBtn" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-zinc-800 text-white">
+                        <i data-lucide="layout-grid" class="w-4 h-4 text-boutique-gold"></i>
+                        <span>Catálogo y Orden</span>
+                    </button>
+
+                    <!-- c) Cantidad de productos a la venta -->
+                    <button id="navOnSaleBtn" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-zinc-400 hover:bg-zinc-800/70 hover:text-white">
+                        <span class="flex items-center gap-3 min-w-0">
+                            <i data-lucide="tag" class="w-4 h-4 shrink-0"></i>
+                            <span class="truncate">Cantidad de productos a la venta</span>
+                        </span>
+                        <span id="sidebarOnSaleBadge" class="ml-2 shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            0
+                        </span>
+                    </button>
+
+                    <!-- d) Ventas y Finanzas Reales -->
+                    <button id="navFinanceBtn" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-zinc-400 hover:bg-zinc-800/70 hover:text-white">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        <span>Ventas y Finanzas Reales</span>
+                    </button>
+
+                    <!-- e) Perfil -->
+                    <button id="navProfileBtn" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-zinc-400 hover:bg-zinc-800/70 hover:text-white">
+                        <i data-lucide="user-cog" class="w-4 h-4"></i>
+                        <span>Perfil</span>
+                    </button>
+                </nav>
+
+                <!-- b) Listado de Categorías Creadas con Flechas de Orden -->
+                <div class="pt-3 border-t border-zinc-800">
+                    <div class="flex items-center justify-between px-3 mb-2">
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Categorías (Orden Tienda)</p>
+                        <span id="sidebarCatCount" class="text-[10px] font-semibold text-zinc-400">0</span>
+                    </div>
+                    <div id="sidebarCategoryList" class="space-y-1">
+                        <!-- Renderizado dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- f) Pie de Sidebar: Usuario Activo y Cerrar Sesión -->
+            <div class="p-4 border-t border-zinc-800 bg-zinc-900/80 space-y-2.5">
+                <div class="flex items-center gap-2.5 px-1">
+                    <div id="sidebarUserAvatar" class="w-8 h-8 rounded-full bg-boutique-gold text-zinc-950 text-xs font-bold flex items-center justify-center shrink-0">
+                        MC
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <p id="sidebarUserEmail" class="text-xs font-semibold text-zinc-100 truncate">socio@maisoncaro.com</p>
+                        <p class="text-[10px] text-zinc-400">Administrador Compartido</p>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="w-full py-2 px-3 rounded-xl border border-zinc-700 bg-zinc-800/80 hover:bg-red-950/60 hover:text-red-300 hover:border-red-800 text-xs font-medium text-zinc-300 transition-colors flex items-center justify-center gap-1.5">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ÁREA PRINCIPAL DERECHA -->
+        <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 max-w-7xl mx-auto w-full">
+
+            <!-- ============================================================= -->
+            <!-- VISTA 1: CATÁLOGO JERÁRQUICO (Categoría -> Subcat -> Producto)-->
+            <!-- ============================================================= -->
+            <section id="catalogView" class="space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-boutique-border pb-5">
+                    <div>
+                        <nav id="breadcrumb" class="flex items-center flex-wrap gap-1.5 text-xs font-medium text-boutique-muted mb-2"></nav>
+                        <h2 id="viewTitle" class="font-serif text-2xl sm:text-3xl font-semibold text-boutique-ink">Categorías de la Tienda</h2>
+                        <p id="viewSubtitle" class="text-sm text-boutique-muted mt-1">Organiza el orden de aparición, subcategorías, promociones y disponibilidad.</p>
+                    </div>
+                    <div id="viewActions" class="flex flex-wrap items-center gap-2.5 shrink-0"></div>
+                </div>
+
+                <div id="catalogContent"></div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- VISTA 2: CANTIDAD DE PRODUCTOS A LA VENTA                     -->
+            <!-- ============================================================= -->
+            <section id="onSaleView" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-boutique-border pb-5">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-boutique-gold">Inventario Público Activo</span>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-boutique-ink mt-1">Cantidad de Productos a la Venta</h2>
+                        <p class="text-sm text-boutique-muted mt-1">Control en tiempo real de todos los artículos disponibles o pausados en Maison Caro.</p>
+                    </div>
+                </div>
+
+                <!-- Tarjetas Resumen -->
+                <div id="onSaleKpis" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+                <!-- Barra de Filtros y Buscador -->
+                <div class="bg-white border border-boutique-border rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button data-filter="all" class="onsale-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-boutique-ink text-white transition-colors">
+                            Todos
+                        </button>
+                        <button data-filter="available" class="onsale-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-boutique-bg text-boutique-muted hover:text-boutique-ink transition-colors">
+                            Disponibles
+                        </button>
+                        <button data-filter="unavailable" class="onsale-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-boutique-bg text-boutique-muted hover:text-boutique-ink transition-colors">
+                            No disponibles
+                        </button>
+                    </div>
+                    <div class="relative w-full lg:w-72">
+                        <i data-lucide="search" class="w-4 h-4 text-boutique-muted absolute left-3.5 top-2.5"></i>
+                        <input type="text" id="onSaleSearchInput" placeholder="Buscar producto o categoría..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-boutique-border bg-boutique-bg/50 focus:bg-white text-xs focus:outline-none focus:ring-2 focus:ring-boutique-gold/40">
+                    </div>
+                </div>
+
+                <!-- Lista Detallada -->
+                <div id="onSaleListContainer" class="space-y-3"></div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- VISTA 3: VENTAS Y FINANZAS REALES (MODELO BAJO PEDIDO)        -->
+            <!-- ============================================================= -->
+            <section id="financeView" class="hidden space-y-7">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-boutique-border pb-5">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-widest text-boutique-gold">Modelo Bajo Pedido • Sin Stock Precomprado</span>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-boutique-ink mt-1">Ventas y Finanzas Reales</h2>
+                        <p class="text-sm text-boutique-muted mt-1">No gastas dinero comprando mercancía antes de vender; la ganancia neta real es el sobrecosto cobrado en cada venta.</p>
+                    </div>
+                    <button id="openRecordSaleBtn" class="px-4 py-2.5 rounded-xl bg-boutique-ink text-white text-sm font-medium hover:bg-zinc-800 flex items-center gap-2 shadow-xs shrink-0">
+                        <i data-lucide="plus-circle" class="w-4 h-4 text-boutique-gold"></i>
+                        <span>Registrar Venta</span>
+                    </button>
+                </div>
+
+                <!-- KPIs Financieros Reales -->
+                <div id="financeKpis" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+                <!-- Historial de Ventas Concretadas -->
+                <div class="bg-white border border-boutique-border rounded-2xl shadow-2xs overflow-hidden">
+                    <div class="px-6 py-4 border-b border-boutique-border flex items-center justify-between">
+                        <div>
+                            <h3 class="font-semibold text-boutique-ink">Historial de Ventas Concretadas</h3>
+                            <p class="text-xs text-boutique-muted">Desglose de ingresos cobrados, costo de proveedor, comisiones/envío y ganancia neta real.</p>
+                        </div>
+                        <span id="salesCountBadge" class="text-xs font-semibold bg-boutique-goldLight text-boutique-ink px-3 py-1 rounded-full">0 ventas</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-boutique-bg text-[11px] uppercase tracking-wider text-boutique-muted border-b border-boutique-border">
+                                    <th class="py-3.5 px-6 font-semibold">Fecha / Producto</th>
+                                    <th class="py-3.5 px-4 font-semibold text-center">Cant.</th>
+                                    <th class="py-3.5 px-4 font-semibold text-right">Ventas Brutas</th>
+                                    <th class="py-3.5 px-4 font-semibold text-right">Pago Proveedor + Gastos</th>
+                                    <th class="py-3.5 px-4 font-semibold text-right">Ganancia Neta Real</th>
+                                    <th class="py-3.5 px-6 font-semibold text-right">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody id="salesTableBody" class="divide-y divide-boutique-border text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================= -->
+            <!-- VISTA 4: PERFIL DE ADMINISTRADOR                              -->
+            <!-- ============================================================= -->
+            <section id="profileView" class="hidden space-y-7 max-w-4xl">
+                <div class="border-b border-boutique-border pb-5">
+                    <span class="text-xs font-semibold uppercase tracking-widest text-boutique-gold">Seguridad y Credenciales</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-boutique-ink mt-1">Perfil de Administrador</h2>
+                    <p class="text-sm text-boutique-muted mt-1">Gestiona la seguridad de tu cuenta de acceso a Maison Caro.</p>
+                </div>
+
+                <!-- Tarjeta de Información de la Cuenta -->
+                <div class="bg-white border border-boutique-border rounded-2xl p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-2xs">
+                    <div class="flex items-center gap-4">
+                        <div id="profileAvatar" class="w-16 h-16 rounded-2xl bg-boutique-ink text-boutique-gold font-serif text-2xl font-semibold flex items-center justify-center shrink-0">
+                            MC
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h3 id="profileDisplayName" class="font-semibold text-lg text-boutique-ink">Administrador Maison Caro</h3>
+                                <span id="profileProviderBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-boutique-goldLight text-boutique-ink">Correo y Contraseña</span>
+                            </div>
+                            <p id="profileEmailText" class="text-sm text-boutique-muted mt-0.5">socio@maisoncaro.com</p>
+                            <p class="text-xs text-emerald-700 font-medium mt-1.5 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                Conectado a Firebase Authentication
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid de Cambio y Recuperación de Contraseña -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    
+                    <!-- Sección 1: Cambiar Contraseña -->
+                    <div class="bg-white border border-boutique-border rounded-2xl p-6 shadow-2xs space-y-5">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-boutique-goldLight text-boutique-gold flex items-center justify-center shrink-0">
+                                <i data-lucide="key-round" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-serif text-lg font-semibold text-boutique-ink">Cambiar Contraseña</h3>
+                                <p class="text-xs text-boutique-muted mt-0.5">Actualiza tu clave directamente en Firebase Auth.</p>
+                            </div>
+                        </div>
+
+                        <div id="googlePasswordNotice" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900">
+                            Iniciaste sesión con <strong>Google</strong>. Para cambiar tu clave debes hacerlo desde tu cuenta de Google, o usar la opción de recuperación para crear una contraseña asociada a tu correo.
+                        </div>
+
+                        <form id="changePasswordForm" class="space-y-4">
+                            <div>
+                                <label for="currentPasswordInput" class="block text-xs font-semibold text-boutique-ink mb-1.5">Contraseña Actual</label>
+                                <input type="password" id="currentPasswordInput" required placeholder="Ingresa tu contraseña actual" class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border bg-boutique-bg/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                            </div>
+                            <div>
+                                <label for="newPasswordInput" class="block text-xs font-semibold text-boutique-ink mb-1.5">Nueva Contraseña</label>
+                                <input type="password" id="newPasswordInput" required minlength="6" placeholder="Mínimo 6 caracteres" class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border bg-boutique-bg/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                            </div>
+                            <div>
+                                <label for="confirmNewPasswordInput" class="block text-xs font-semibold text-boutique-ink mb-1.5">Confirmar Nueva Contraseña</label>
+                                <input type="password" id="confirmNewPasswordInput" required minlength="6" placeholder="Repite la nueva contraseña" class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border bg-boutique-bg/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                            </div>
+                            <button type="submit" class="w-full bg-boutique-ink hover:bg-zinc-800 text-white font-medium py-3 px-4 rounded-xl text-sm transition-colors">
+                                Actualizar Contraseña
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Sección 2: Recuperar Contraseña -->
+                    <div class="bg-white border border-boutique-border rounded-2xl p-6 shadow-2xs flex flex-col justify-between space-y-5">
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-boutique-goldLight text-boutique-gold flex items-center justify-center shrink-0">
+                                    <i data-lucide="mail-check" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-serif text-lg font-semibold text-boutique-ink">Recuperar Contraseña</h3>
+                                    <p class="text-xs text-boutique-muted mt-0.5">Envía un enlace oficial de restablecimiento a tu correo.</p>
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-boutique-muted leading-relaxed bg-boutique-bg p-3.5 rounded-xl border border-boutique-border">
+                                Te enviaremos un correo oficial de <strong>Firebase Authentication</strong> con un enlace seguro para restablecer tu clave.
+                            </p>
+
+                            <form id="profileResetPasswordForm" class="space-y-4">
+                                <div>
+                                    <label for="profileResetEmailInput" class="block text-xs font-semibold text-boutique-ink mb-1.5">Correo de Recuperación</label>
+                                    <input type="email" id="profileResetEmailInput" required placeholder="socio@maisoncaro.com" class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border bg-boutique-bg/40 focus:bg-white focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                                </div>
+                                <button type="submit" class="w-full bg-white hover:bg-stone-50 border border-boutique-ink text-boutique-ink font-medium py-3 px-4 rounded-xl text-sm transition-colors flex items-center justify-center gap-2">
+                                    <i data-lucide="send" class="w-4 h-4"></i>
+                                    <span>Enviar Correo de Recuperación</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="pt-3 border-t border-boutique-border text-[11px] text-boutique-muted">
+                            Si no recibes el correo en un par de minutos, revisa tu carpeta de spam.
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALES DEL SISTEMA                                                   -->
+    <!-- ===================================================================== -->
+
+    <!-- MODAL: RECUPERAR CONTRASEÑA DESDE LOGIN -->
+    <div id="resetPasswordModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md border border-boutique-border overflow-hidden">
+            <div class="px-6 py-4 border-b border-boutique-border flex items-center justify-between">
+                <h3 class="font-serif text-xl font-semibold">Recuperar Acceso</h3>
+                <button class="close-modal p-1.5 rounded-lg text-boutique-muted hover:bg-stone-100" data-target="resetPasswordModal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="loginResetPasswordForm" class="p-6 space-y-4">
+                <p class="text-xs text-boutique-muted leading-relaxed">
+                    Ingresa el correo registrado en Firebase para recibir un enlace oficial de restablecimiento de contraseña.
+                </p>
+                <div>
+                    <label for="loginResetEmailInput" class="block text-xs font-semibold uppercase tracking-wider text-boutique-muted mb-1.5">Correo Electrónico</label>
+                    <input type="email" id="loginResetEmailInput" required placeholder="socio@maisoncaro.com" class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" class="close-modal px-4 py-2.5 rounded-xl border border-boutique-border text-sm font-medium hover:bg-stone-50" data-target="resetPasswordModal">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-boutique-ink text-white text-sm font-medium hover:bg-zinc-800">Enviar Enlace</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: AÑADIR CATEGORÍA -->
+    <div id="categoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md border border-boutique-border overflow-hidden">
+            <div class="px-6 py-4 border-b border-boutique-border flex items-center justify-between">
+                <h3 class="font-serif text-xl font-semibold">Nueva Categoría</h3>
+                <button class="close-modal p-1.5 rounded-lg text-boutique-muted hover:bg-stone-100" data-target="categoryModal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="categoryForm" class="p-6 space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="categoryNameInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Nombre de la categoría</label>
+                        <input type="text" id="categoryNameInput" required placeholder="Ej. Prendas Superiores, Calzado..." class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                    </div>
+                    <div>
+                        <label for="categoryOrderInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Posición / Orden</label>
+                        <input type="number" id="categoryOrderInput" required min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                    </div>
+                </div>
+
+                <div class="p-3.5 rounded-xl bg-boutique-bg border border-boutique-border space-y-2.5">
+                    <span class="text-xs font-semibold text-boutique-ink block">Crear subcategorías automáticamente:</span>
+                    <div class="flex flex-wrap gap-4 text-sm">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="autoSubHombre" checked class="rounded border-stone-300 text-boutique-ink focus:ring-boutique-ink">
+                            <span>Hombre</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="autoSubMujer" checked class="rounded border-stone-300 text-boutique-ink focus:ring-boutique-ink">
+                            <span>Mujer</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" id="autoSubUnisex" checked class="rounded border-stone-300 text-boutique-ink focus:ring-boutique-ink">
+                            <span>Unisex</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" class="close-modal px-4 py-2.5 rounded-xl border border-boutique-border text-sm font-medium hover:bg-stone-50" data-target="categoryModal">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-boutique-ink text-white text-sm font-medium hover:bg-zinc-800">Crear Categoría</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: AÑADIR SUBCATEGORÍA -->
+    <div id="subcategoryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md border border-boutique-border overflow-hidden">
+            <div class="px-6 py-4 border-b border-boutique-border flex items-center justify-between">
+                <h3 class="font-serif text-xl font-semibold">Nueva Subcategoría</h3>
+                <button class="close-modal p-1.5 rounded-lg text-boutique-muted hover:bg-stone-100" data-target="subcategoryModal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="subcategoryForm" class="p-6 space-y-5">
+                <div>
+                    <label for="subcategoryNameInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Nombre de la subcategoría</label>
+                    <input type="text" id="subcategoryNameInput" required placeholder="Ej. Hombre, Mujer, Unisex..." class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                </div>
+                <div>
+                    <span class="block text-xs font-medium text-boutique-muted mb-2">Sugerencias rápidas:</span>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" class="quick-sub-btn px-3 py-1.5 rounded-lg bg-boutique-bg hover:bg-stone-200 text-xs font-medium text-boutique-ink transition-colors">Hombre</button>
+                        <button type="button" class="quick-sub-btn px-3 py-1.5 rounded-lg bg-boutique-bg hover:bg-stone-200 text-xs font-medium text-boutique-ink transition-colors">Mujer</button>
+                        <button type="button" class="quick-sub-btn px-3 py-1.5 rounded-lg bg-boutique-bg hover:bg-stone-200 text-xs font-medium text-boutique-ink transition-colors">Unisex</button>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" class="close-modal px-4 py-2.5 rounded-xl border border-boutique-border text-sm font-medium hover:bg-stone-50" data-target="subcategoryModal">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-boutique-ink text-white text-sm font-medium hover:bg-zinc-800">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: APLICAR DESCUENTO MASIVO A CATEGORÍA -->
+    <div id="bulkDiscountModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md border border-boutique-border overflow-hidden">
+            <div class="px-6 py-4 border-b border-boutique-border flex items-center justify-between">
+                <h3 class="font-serif text-xl font-semibold">Promoción Masiva en Categoría</h3>
+                <button class="close-modal p-1.5 rounded-lg text-boutique-muted hover:bg-stone-100" data-target="bulkDiscountModal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="bulkDiscountForm" class="p-6 space-y-5">
+                <p class="text-xs text-boutique-muted leading-relaxed">
+                    Aplica un porcentaje de descuento a <strong>todos los productos</strong> dentro de esta categoría de una sola vez.
+                </p>
+                <div>
+                    <label for="bulkDiscountInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Porcentaje de descuento (%)</label>
+                    <div class="relative">
+                        <input type="number" id="bulkDiscountInput" required min="0" max="95" value="10" class="w-full pl-3.5 pr-8 py-2.5 rounded-xl border border-boutique-border focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                        <span class="absolute right-3.5 top-2.5 text-sm text-boutique-muted">%</span>
+                    </div>
+                    <div class="flex flex-wrap gap-2 mt-2.5">
+                        <button type="button" class="bulk-preset-btn px-3 py-1 rounded-lg bg-boutique-bg hover:bg-stone-200 text-xs font-semibold" data-val="0">0% (Sin desc.)</button>
+                        <button type="button" class="bulk-preset-btn px-3 py-1 rounded-lg bg-boutique-bg hover:bg-stone-200 text-xs font-semibold" data-val="10">10%</button>
+                        <button type="button" class="bulk-preset-btn px-3 py-1 rounded-lg bg-boutique-bg hover:bg-stone-200 text-xs font-semibold" data-val="15">15%</button>
+                        <button type="button" class="bulk-preset-btn px-3 py-1 rounded-lg bg-boutique-bg hover:bg-stone-200 text-xs font-semibold" data-val="20">20%</button>
+                        <button type="button" class="bulk-preset-btn px-3 py-1 rounded-lg bg-boutique-bg hover:bg-stone-200 text-xs font-semibold" data-val="30">30%</button>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" class="close-modal px-4 py-2.5 rounded-xl border border-boutique-border text-sm font-medium hover:bg-stone-50" data-target="bulkDiscountModal">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-boutique-ink text-white text-sm font-medium hover:bg-zinc-800">Aplicar Descuento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CREAR / EDITAR PRODUCTO -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl border border-boutique-border overflow-hidden my-auto">
+            <div class="px-6 py-4 border-b border-boutique-border flex items-center justify-between">
+                <h3 id="productModalTitle" class="font-serif text-xl font-semibold">Crear Producto</h3>
+                <button class="close-modal p-1.5 rounded-lg text-boutique-muted hover:bg-stone-100" data-target="productModal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="productForm" class="p-6 space-y-5 max-h-[85vh] overflow-y-auto">
+                <input type="hidden" id="editProductId">
+
+                <!-- Subida de Foto Comprimida -->
+                <div class="flex flex-col sm:flex-row gap-5 items-start sm:items-center">
+                    <div class="w-28 h-28 rounded-xl border border-boutique-border bg-boutique-bg overflow-hidden shrink-0 flex items-center justify-center">
+                        <img id="productImagePreview" src="" alt="Vista previa" class="w-full h-full object-cover hidden">
+                        <div id="productImagePlaceholder" class="text-center p-2 text-boutique-muted">
+                            <i data-lucide="image-plus" class="w-6 h-6 mx-auto mb-1 opacity-60"></i>
+                            <span class="text-[10px] block">Sin foto</span>
+                        </div>
+                    </div>
+                    <div class="flex-1 w-full space-y-2">
+                        <label class="block text-sm font-medium text-boutique-ink">Fotografía del producto</label>
+                        <input type="file" id="productImageInput" accept="image/*" class="block w-full text-xs text-boutique-muted file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-boutique-goldLight file:text-boutique-ink hover:file:bg-stone-200 cursor-pointer">
+                        <input type="url" id="productImageUrlInput" placeholder="O pega una URL de imagen (https://...)" class="w-full px-3 py-2 rounded-lg border border-boutique-border text-xs focus:outline-none focus:ring-2 focus:ring-boutique-gold/40">
+                    </div>
+                </div>
+
+                <!-- Nombre y Disponibilidad (Verde / Rojo) -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label for="productNameInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Nombre del producto</label>
+                        <input type="text" id="productNameInput" required placeholder="Ej. Camisa Lino Italiano Arena" class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-boutique-ink mb-1.5">Disponibilidad</label>
+                        <button type="button" id="availabilityToggleBtn" data-available="true" class="w-full py-2.5 px-3 rounded-xl border font-semibold text-xs flex items-center justify-center gap-2 transition-all bg-emerald-50 border-emerald-300 text-emerald-800">
+                            <span id="availabilityDot" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                            <span id="availabilityText">Disponible</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Descripción corta -->
+                <div>
+                    <label for="productDescInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Descripción (opcional)</label>
+                    <input type="text" id="productDescInput" placeholder="Detalles de tela, tallas bajo pedido o tiempos de entrega..." class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                </div>
+
+                <!-- Precios (Modelo Bajo Pedido) y Descuento con Botones Rápidos -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label for="productCostInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Costo Proveedor</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-sm text-boutique-muted">$</span>
+                            <input type="number" id="productCostInput" required min="0" step="100" placeholder="55000" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-boutique-border focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="productPriceInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Precio Base Público</label>
+                        <div class="relative">
+                            <span class="absolute left-3.5 top-2.5 text-sm text-boutique-muted">$</span>
+                            <input type="number" id="productPriceInput" required min="0" step="100" placeholder="135000" class="w-full pl-8 pr-3.5 py-2.5 rounded-xl border border-boutique-border focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="productDiscountInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Descuento (%)</label>
+                        <div class="relative">
+                            <input type="number" id="productDiscountInput" min="0" max="99" value="0" class="w-full pl-3.5 pr-8 py-2.5 rounded-xl border border-boutique-border focus:outline-none focus:ring-2 focus:ring-boutique-gold/40 text-sm">
+                            <span class="absolute right-3.5 top-2.5 text-sm text-boutique-muted">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones Rápidos de Descuento -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs text-boutique-muted mr-1">Descuento rápido:</span>
+                    <button type="button" class="disc-preset-btn px-2.5 py-1 rounded-lg bg-boutique-bg hover:bg-stone-200 border border-boutique-border text-xs font-semibold" data-disc="0">0%</button>
+                    <button type="button" class="disc-preset-btn px-2.5 py-1 rounded-lg bg-boutique-bg hover:bg-stone-200 border border-boutique-border text-xs font-semibold" data-disc="10">10%</button>
+                    <button type="button" class="disc-preset-btn px-2.5 py-1 rounded-lg bg-boutique-bg hover:bg-stone-200 border border-boutique-border text-xs font-semibold" data-disc="15">15%</button>
+                    <button type="button" class="disc-preset-btn px-2.5 py-1 rounded-lg bg-boutique-bg hover:bg-stone-200 border border-boutique-border text-xs font-semibold" data-disc="20">20%</button>
+                    <button type="button" class="disc-preset-btn px-2.5 py-1 rounded-lg bg-boutique-bg hover:bg-stone-200 border border-boutique-border text-xs font-semibold" data-disc="30">30%</button>
+                </div>
+
+                <!-- Calculadora en Vivo de Sobrecosto Real -->
+                <div id="liveCalcBox" class="rounded-xl p-4 border border-boutique-border bg-boutique-bg transition-colors">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-boutique-muted flex items-center gap-1.5">
+                            <i data-lucide="calculator" class="w-3.5 h-3.5 text-boutique-gold"></i>
+                            Ganancia Real por Sobrecosto (Sin Precompra)
+                        </span>
+                        <span id="liveCalcBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Rentable</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-white rounded-lg p-2.5 border border-boutique-border">
+                            <span class="block text-[11px] text-boutique-muted">Precio Final Cliente</span>
+                            <span id="calcFinalPrice" class="text-sm sm:text-base font-bold text-boutique-ink">$ 0</span>
+                        </div>
+                        <div class="bg-white rounded-lg p-2.5 border border-boutique-border">
+                            <span class="block text-[11px] text-boutique-muted">Ganancia Neta Real</span>
+                            <span id="calcNetProfit" class="text-sm sm:text-base font-bold text-emerald-700">$ 0</span>
+                        </div>
+                        <div class="bg-white rounded-lg p-2.5 border border-boutique-border">
+                            <span class="block text-[11px] text-boutique-muted">Margen Real</span>
+                            <span id="calcMargin" class="text-sm sm:text-base font-bold text-emerald-700">0%</span>
+                        </div>
+                    </div>
+                    <div id="calcWarning" class="hidden mt-3 p-2.5 rounded-lg bg-red-100 border border-red-200 text-red-800 text-xs flex items-center gap-2 font-medium">
+                        <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+                        <span>¡Alerta! Con este descuento el precio final genera pérdida respecto al costo del proveedor.</span>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" class="close-modal px-4 py-2.5 rounded-xl border border-boutique-border text-sm font-medium hover:bg-stone-50" data-target="productModal">Cancelar</button>
+                    <button type="submit" id="saveProductBtn" class="px-5 py-2.5 rounded-xl bg-boutique-ink text-white text-sm font-medium hover:bg-zinc-800">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: REGISTRAR VENTA CONCRETADA (BAJO PEDIDO) -->
+    <div id="recordSaleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md border border-boutique-border overflow-hidden">
+            <div class="px-6 py-4 border-b border-boutique-border flex items-center justify-between">
+                <h3 class="font-serif text-xl font-semibold">Registrar Venta Concretada</h3>
+                <button class="close-modal p-1.5 rounded-lg text-boutique-muted hover:bg-stone-100" data-target="recordSaleModal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="recordSaleForm" class="p-6 space-y-4">
+                <div>
+                    <label for="saleProductSelect" class="block text-sm font-medium text-boutique-ink mb-1.5">Producto vendido</label>
+                    <select id="saleProductSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-boutique-gold/40">
+                        <!-- Llenado dinámicamente -->
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="saleQtyInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Cantidad</label>
+                        <input type="number" id="saleQtyInput" required min="1" value="1" class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border text-sm focus:outline-none focus:ring-2 focus:ring-boutique-gold/40">
+                    </div>
+                    <div>
+                        <label for="saleExtraCostInput" class="block text-sm font-medium text-boutique-ink mb-1.5">Comisión / Envío ($)</label>
+                        <input type="number" id="saleExtraCostInput" min="0" value="0" step="100" class="w-full px-3.5 py-2.5 rounded-xl border border-boutique-border text-sm focus:outline-none focus:ring-2 focus:ring-boutique-gold/40">
+                    </div>
+                </div>
+                <div class="rounded-xl bg-boutique-bg border border-boutique-border p-3.5 text-xs space-y-1.5">
+                    <div class="flex justify-between">
+                        <span class="text-boutique-muted">Total cobrado al cliente:</span>
+                        <span id="salePreviewRevenue" class="font-semibold text-boutique-ink">$ 0</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-boutique-muted">Pago proveedor + comisiones:</span>
+                        <span id="salePreviewCost" class="font-medium text-boutique-muted">$ 0</span>
+                    </div>
+                    <div class="flex justify-between pt-1.5 border-t border-boutique-border">
+                        <span class="font-semibold text-boutique-ink">Ganancia Neta Real:</span>
+                        <span id="salePreviewProfit" class="font-bold text-emerald-700">$ 0</span>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" class="close-modal px-4 py-2.5 rounded-xl border border-boutique-border text-sm font-medium hover:bg-stone-50" data-target="recordSaleModal">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-boutique-ink text-white text-sm font-medium hover:bg-zinc-800">Registrar Venta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRMACIÓN DE ELIMINACIÓN -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-sm border border-boutique-border overflow-hidden p-6 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="font-serif text-lg font-semibold text-boutique-ink" id="confirmTitle">¿Eliminar elemento?</h3>
+                <p class="text-sm text-boutique-muted mt-1" id="confirmMessage">Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="flex justify-center gap-3 pt-2">
+                <button type="button" class="close-modal px-4 py-2 rounded-xl border border-boutique-border text-sm font-medium hover:bg-stone-50" data-target="confirmModal">Cancelar</button>
+                <button type="button" id="confirmDeleteBtn" class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-medium hover:bg-red-700">Sí, eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- LÓGICA DE APLICACIÓN + FIREBASE SDK (MODULAR v10.12.2)                -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            GoogleAuthProvider,
+            signInWithPopup,
+            sendPasswordResetEmail,
+            updatePassword,
+            EmailAuthProvider,
+            reauthenticateWithCredential,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            query,
+            orderBy,
+            serverTimestamp,
+            writeBatch
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ===================================================================
+        // 1. CONEXIÓN EXACTA A FIREBASE (MAISON CARO)
+        // ===================================================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCc8wy_SUcgHgGnSlkdHXvHHKOHflRKBcw",
+            authDomain: "maison-caro-b8df7.firebaseapp.com",
+            projectId: "maison-caro-b8df7",
+            storageBucket: "maison-caro-b8df7.firebasestorage.app",
+            messagingSenderId: "389761453834",
+            appId: "1:389761453834:web:bca416315faff323cdb4f3",
+            measurementId: "G-97EJ02DT8R"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const googleProvider = new GoogleAuthProvider();
+
+        // ===================================================================
+        // 2. ESTADO EN MEMORIA (SINCRONIZADO CON FIRESTORE EN TIEMPO REAL)
+        // ===================================================================
+        let categories = [];
+        let subcategories = [];
+        let products = [];
+        let sales = [];
+
+        let unsubscribers = [];
+        let currentUser = null;
+        let currentView = 'catalog'; // 'catalog' | 'onSale' | 'finance' | 'profile'
+        let selectedCategoryId = null;
+        let selectedSubcategoryId = null;
+        let onSaleFilterStatus = 'all'; // 'all' | 'available' | 'unavailable'
+        let onSaleSearchTerm = '';
+        let tempUploadedImage = '';
+        let pendingDeleteAction = null;
+
+        // ===================================================================
+        // 3. UTILIDADES Y FORMATO MONETARIO (COP)
+        // ===================================================================
+        function formatCOP(val) {
+            const num = Math.round(Number(val) || 0);
+            return '$ ' + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        }
+
+        function calcMetrics(costPrice, basePrice, discount) {
+            const cost = Number(costPrice) || 0;
+            const base = Number(basePrice) || 0;
+            const disc = Math.min(Math.max(Number(discount) || 0, 0), 99);
+            const finalPrice = Math.round(base * (1 - disc / 100));
+            const netProfit = finalPrice - cost;
+            const margin = finalPrice > 0 ? (netProfit / finalPrice) * 100 : 0;
+            return { finalPrice, netProfit, margin };
+        }
+
+        function translateFirebaseError(err) {
+            const code = err?.code || '';
+            if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+                return 'Correo electrónico o contraseña incorrectos. Verifica tus datos.';
+            }
+            if (code === 'auth/invalid-email') {
+                return 'El formato del correo electrónico no es válido.';
+            }
+            if (code === 'auth/too-many-requests') {
+                return 'Demasiados intentos fallidos. Espera unos minutos antes de volver a intentar.';
+            }
+            if (code === 'auth/unauthorized-domain') {
+                return 'Este dominio aún no está autorizado en Firebase Authentication (Configuración -> Dominios autorizados).';
+            }
+            if (code === 'auth/popup-closed-by-user') {
+                return 'Se cerró la ventana de inicio de sesión con Google.';
+            }
+            if (code === 'auth/requires-recent-login') {
+                return 'Por seguridad, cierra sesión e inicia nuevamente antes de cambiar tu contraseña.';
+            }
+            if (code === 'permission-denied') {
+                return 'Permiso denegado en Firestore. Verifica que las reglas permitan usuarios autenticados.';
+            }
+            return err?.message || 'Ocurrió un error inesperado.';
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-red-600' : 'bg-boutique-ink';
+            el.className = `${bg} text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 pointer-events-auto transition-all duration-300 translate-y-2 opacity-0`;
+            el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${msg}</span>`;
+            container.appendChild(el);
+            lucide.createIcons({ root: el });
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3600);
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function askConfirmation(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            pendingDeleteAction = onConfirm;
+            openModal('confirmModal');
+        }
+
+        // ===================================================================
+        // 4. SUSCRIPCIÓN EN TIEMPO REAL A COLECCIONES DE CLOUD FIRESTORE
+        // ===================================================================
+        function startRealtimeSync() {
+            stopRealtimeSync();
+
+            const qCats = query(collection(db, 'categories'), orderBy('order', 'asc'));
+            const qSubs = query(collection(db, 'subcategories'), orderBy('order', 'asc'));
+            const qProds = query(collection(db, 'products'));
+            const qSales = query(collection(db, 'sales'), orderBy('createdAt', 'desc'));
+
+            const unsubCats = onSnapshot(qCats, (snap) => {
+                categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            }, (err) => {
+                console.error('Error categories:', err);
+                showToast(translateFirebaseError(err), 'error');
+            });
+
+            const unsubSubs = onSnapshot(qSubs, (snap) => {
+                subcategories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            }, (err) => {
+                console.error('Error subcategories:', err);
+            });
+
+            const unsubProds = onSnapshot(qProds, (snap) => {
+                products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            }, (err) => {
+                console.error('Error products:', err);
+            });
+
+            const unsubSales = onSnapshot(qSales, (snap) => {
+                sales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAll();
+            }, (err) => {
+                console.error('Error sales:', err);
+            });
+
+            unsubscribers = [unsubCats, unsubSubs, unsubProds, unsubSales];
+        }
+
+        function stopRealtimeSync() {
+            unsubscribers.forEach(unsub => unsub());
+            unsubscribers = [];
+        }
+
+        // ===================================================================
+        // 5. RENDERIZADO PRINCIPAL Y NAVEGACIÓN
+        // ===================================================================
+        function renderAll() {
+            if (!currentUser) return;
+
+            const availableCount = products.filter(p => p.available !== false).length;
+            document.getElementById('sidebarOnSaleBadge').textContent = availableCount;
+            document.getElementById('sidebarCatCount').textContent = categories.length;
+
+            const email = currentUser.email || 'socio@maisoncaro.com';
+            document.getElementById('sidebarUserEmail').textContent = email;
+            document.getElementById('sidebarUserAvatar').textContent = email.slice(0, 2).toUpperCase();
+
+            renderSidebarCategories();
+
+            const navMap = {
+                catalog: document.getElementById('navCatalogBtn'),
+                onSale: document.getElementById('navOnSaleBtn'),
+                finance: document.getElementById('navFinanceBtn'),
+                profile: document.getElementById('navProfileBtn')
+            };
+
+            Object.entries(navMap).forEach(([key, btn]) => {
+                if (!btn) return;
+                const isActive = currentView === key;
+                if (key === 'onSale') {
+                    btn.className = isActive
+                        ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-zinc-800 text-white'
+                        : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-zinc-400 hover:bg-zinc-800/70 hover:text-white';
+                } else {
+                    btn.className = isActive
+                        ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors bg-zinc-800 text-white'
+                        : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-zinc-400 hover:bg-zinc-800/70 hover:text-white';
+                }
+            });
+
+            document.getElementById('catalogView').classList.toggle('hidden', currentView !== 'catalog');
+            document.getElementById('onSaleView').classList.toggle('hidden', currentView !== 'onSale');
+            document.getElementById('financeView').classList.toggle('hidden', currentView !== 'finance');
+            document.getElementById('profileView').classList.toggle('hidden', currentView !== 'profile');
+
+            if (currentView === 'catalog') renderCatalogView();
+            if (currentView === 'onSale') renderOnSaleView();
+            if (currentView === 'finance') renderFinanceView();
+            if (currentView === 'profile') renderProfileView();
+
+            lucide.createIcons();
+        }
+
+        function renderSidebarCategories() {
+            const container = document.getElementById('sidebarCategoryList');
+            if (categories.length === 0) {
+                container.innerHTML = `<p class="text-xs text-zinc-500 px-3 py-1">Sin categorías creadas</p>`;
+                return;
+            }
+            container.innerHTML = categories.map((cat, idx) => {
+                const active = currentView === 'catalog' && selectedCategoryId === cat.id;
+                return `
+                    <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs ${active ? 'bg-zinc-800 font-semibold text-white' : 'text-zinc-400 hover:bg-zinc-800/60 hover:text-zinc-200'}">
+                        <button onclick="window.selectCategoryFromSidebar('${cat.id}')" class="truncate text-left flex-1 py-0.5">
+                            ${idx + 1}. ${cat.name}
+                        </button>
+                        <div class="flex items-center gap-0.5 shrink-0 ml-1">
+                            <button onclick="window.moveCategory(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded hover:bg-zinc-700 disabled:opacity-25" title="Subir orden">
+                                <i data-lucide="chevron-up" class="w-3 h-3"></i>
+                            </button>
+                            <button onclick="window.moveCategory(${idx}, 1)" ${idx === categories.length - 1 ? 'disabled' : ''} class="p-1 rounded hover:bg-zinc-700 disabled:opacity-25" title="Bajar orden">
+                                <i data-lucide="chevron-down" class="w-3 h-3"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ===================================================================
+        // VISTA 1: CATÁLOGO JERÁRQUICO
+        // ===================================================================
+        function renderCatalogView() {
+            const breadcrumbEl = document.getElementById('breadcrumb');
+            const titleEl = document.getElementById('viewTitle');
+            const subtitleEl = document.getElementById('viewSubtitle');
+            const actionsEl = document.getElementById('viewActions');
+            const contentEl = document.getElementById('catalogContent');
+
+            const category = categories.find(c => c.id === selectedCategoryId);
+            const subcategory = subcategories.find(s => s.id === selectedSubcategoryId && s.categoryId === selectedCategoryId);
+
+            // NIVEL 1: CATEGORÍAS
+            if (!category) {
+                selectedCategoryId = null;
+                selectedSubcategoryId = null;
+                breadcrumbEl.innerHTML = `<span class="text-boutique-ink font-semibold">Categorías</span>`;
+                titleEl.textContent = 'Categorías de la Tienda';
+                subtitleEl.textContent = 'Haz clic en una categoría para abrir sus subcategorías o ajusta el orden en la tienda.';
+                actionsEl.innerHTML = '';
+
+                if (categories.length === 0) {
+                    contentEl.innerHTML = `
+                        <div class="bg-white border border-dashed border-boutique-border rounded-2xl p-12 text-center">
+                            <i data-lucide="folder-plus" class="w-10 h-10 mx-auto text-boutique-muted mb-3 opacity-60"></i>
+                            <h3 class="font-medium text-boutique-ink">Aún no hay categorías en Firestore</h3>
+                            <p class="text-sm text-boutique-muted mt-1">Usa el botón "+ Añadir Categoría" del panel izquierdo para crear la primera.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                contentEl.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        ${categories.map((cat, idx) => {
+                            const catSubs = subcategories.filter(s => s.categoryId === cat.id);
+                            const catProds = products.filter(p => p.categoryId === cat.id);
+                            const availProds = catProds.filter(p => p.available !== false);
+                            return `
+                                <div class="group bg-white border border-boutique-border rounded-2xl p-5 shadow-2xs hover:shadow-md hover:border-boutique-gold/60 transition-all flex flex-col justify-between">
+                                    <div class="cursor-pointer" onclick="window.enterCategory('${cat.id}')">
+                                        <div class="flex items-center justify-between mb-3">
+                                            <span class="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-boutique-bg text-boutique-muted border border-boutique-border">Orden #${idx + 1}</span>
+                                            <i data-lucide="chevron-right" class="w-4 h-4 text-boutique-muted group-hover:translate-x-1 transition-transform"></i>
+                                        </div>
+                                        <h3 class="font-serif text-xl font-semibold text-boutique-ink group-hover:text-boutique-gold transition-colors">${cat.name}</h3>
+                                        <div class="flex flex-wrap items-center gap-2.5 mt-3 text-xs text-boutique-muted">
+                                            <span>${catSubs.length} subcategorías</span>
+                                            <span>•</span>
+                                            <span class="text-emerald-700 font-medium">${availProds.length} de ${catProds.length} disponibles</span>
+                                        </div>
+                                    </div>
+                                    <div class="mt-5 pt-4 border-t border-boutique-border flex items-center justify-between">
+                                        <div class="flex items-center gap-1">
+                                            <button onclick="window.moveCategory(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg border border-boutique-border text-boutique-muted hover:text-boutique-ink hover:bg-stone-50 disabled:opacity-30" title="Subir orden">
+                                                <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                            <button onclick="window.moveCategory(${idx}, 1)" ${idx === categories.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg border border-boutique-border text-boutique-muted hover:text-boutique-ink hover:bg-stone-50 disabled:opacity-30" title="Bajar orden">
+                                                <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
+                                        <button onclick="window.deleteCategory('${cat.id}')" class="p-1.5 rounded-lg text-boutique-muted hover:text-red-600 hover:bg-red-50 transition-colors" title="Eliminar categoría">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                return;
+            }
+
+            // NIVEL 2: SUBCATEGORÍAS
+            if (!subcategory) {
+                selectedSubcategoryId = null;
+                const catSubs = subcategories.filter(s => s.categoryId === category.id);
+
+                breadcrumbEl.innerHTML = `
+                    <button onclick="window.goToCategories()" class="hover:text-boutique-ink transition-colors">Categorías</button>
+                    <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                    <span class="text-boutique-ink font-semibold">${category.name}</span>
+                `;
+                titleEl.textContent = category.name;
+                subtitleEl.textContent = 'Ordena las subcategorías, aplica descuentos masivos o entra a subir productos.';
+                actionsEl.innerHTML = `
+                    <button onclick="window.goToCategories()" class="px-3.5 py-2.5 rounded-xl border border-boutique-border bg-white text-sm font-medium text-boutique-ink hover:bg-stone-50 flex items-center gap-1.5">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i> Volver
+                    </button>
+                    <button onclick="window.openBulkDiscountModal()" class="px-3.5 py-2.5 rounded-xl border border-boutique-gold/50 bg-boutique-goldLight text-sm font-semibold text-boutique-ink hover:bg-stone-200/70 flex items-center gap-1.5">
+                        <i data-lucide="percent" class="w-4 h-4 text-boutique-gold"></i> Descuento Categoría
+                    </button>
+                    <button onclick="window.openAddSubcategoryModal()" class="px-4 py-2.5 rounded-xl bg-boutique-ink text-white text-sm font-medium hover:bg-zinc-800 flex items-center gap-1.5 shadow-xs">
+                        <i data-lucide="plus" class="w-4 h-4 text-boutique-gold"></i> Nueva Subcategoría
+                    </button>
+                `;
+
+                if (catSubs.length === 0) {
+                    contentEl.innerHTML = `
+                        <div class="bg-white border border-dashed border-boutique-border rounded-2xl p-12 text-center">
+                            <h3 class="font-medium text-boutique-ink">Sin subcategorías en ${category.name}</h3>
+                            <p class="text-sm text-boutique-muted mt-1">Crea subcategorías como Hombre, Mujer o Unisex.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                contentEl.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                        ${catSubs.map((sub, idx) => {
+                            const subProds = products.filter(p => p.subcategoryId === sub.id);
+                            const avail = subProds.filter(p => p.available !== false);
+                            return `
+                                <div class="group bg-white border border-boutique-border rounded-2xl p-5 shadow-2xs hover:shadow-md hover:border-boutique-gold/60 transition-all flex flex-col justify-between">
+                                    <div class="cursor-pointer" onclick="window.enterSubcategory('${sub.id}')">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <span class="text-[11px] font-semibold uppercase tracking-wider text-boutique-gold">Subcategoría #${idx + 1}</span>
+                                            <i data-lucide="chevron-right" class="w-4 h-4 text-boutique-muted group-hover:translate-x-1 transition-transform"></i>
+                                        </div>
+                                        <h3 class="font-serif text-xl font-semibold text-boutique-ink group-hover:text-boutique-gold transition-colors">${sub.name}</h3>
+                                        <p class="text-xs text-boutique-muted mt-2">
+                                            ${subProds.length} productos • <span class="text-emerald-700 font-medium">${avail.length} disponibles</span>
+                                        </p>
+                                    </div>
+                                    <div class="mt-5 pt-3 border-t border-boutique-border flex items-center justify-between">
+                                        <div class="flex items-center gap-1">
+                                            <button onclick="window.moveSubcategory('${category.id}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg border border-boutique-border text-boutique-muted hover:text-boutique-ink hover:bg-stone-50 disabled:opacity-30" title="Subir orden">
+                                                <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                            <button onclick="window.moveSubcategory('${category.id}', ${idx}, 1)" ${idx === catSubs.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg border border-boutique-border text-boutique-muted hover:text-boutique-ink hover:bg-stone-50 disabled:opacity-30" title="Bajar orden">
+                                                <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                                            </button>
+                                        </div>
+                                        <button onclick="window.deleteSubcategory('${sub.id}')" class="p-1.5 rounded-lg text-boutique-muted hover:text-red-600 hover:bg-red-50 transition-colors" title="Eliminar subcategoría">
+                                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `;
+                return;
+            }
+
+            // NIVEL 3: PRODUCTOS DE LA SUBCATEGORÍA
+            const subProducts = products.filter(p => p.subcategoryId === subcategory.id);
+
+            breadcrumbEl.innerHTML = `
+                <button onclick="window.goToCategories()" class="hover:text-boutique-ink transition-colors">Categorías</button>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <button onclick="window.enterCategory('${category.id}')" class="hover:text-boutique-ink transition-colors">${category.name}</button>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                <span class="text-boutique-ink font-semibold">${subcategory.name}</span>
+            `;
+            titleEl.textContent = `${category.name} — ${subcategory.name}`;
+            subtitleEl.textContent = 'Gestiona fotos, disponibilidad (verde/rojo), promociones y ganancia neta real por sobrecosto.';
+            actionsEl.innerHTML = `
+                <button onclick="window.enterCategory('${category.id}')" class="px-3.5 py-2.5 rounded-xl border border-boutique-border bg-white text-sm font-medium text-boutique-ink hover:bg-stone-50 flex items-center gap-1.5">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i> Volver
+                </button>
+                <button onclick="window.openProductModal()" class="px-4 py-2.5 rounded-xl bg-boutique-ink text-white text-sm font-medium hover:bg-zinc-800 flex items-center gap-1.5 shadow-xs">
+                    <i data-lucide="plus" class="w-4 h-4 text-boutique-gold"></i> Crear Producto
+                </button>
+            `;
+
+            if (subProducts.length === 0) {
+                contentEl.innerHTML = `
+                    <div class="bg-white border border-dashed border-boutique-border rounded-2xl p-12 text-center">
+                        <i data-lucide="shirt" class="w-10 h-10 mx-auto text-boutique-muted mb-3 opacity-60"></i>
+                        <h3 class="font-medium text-boutique-ink">Aún no hay productos en ${subcategory.name}</h3>
+                        <p class="text-sm text-boutique-muted mt-1 mb-5">Haz clic en "+ Crear Producto" para subir el primer artículo.</p>
+                        <button onclick="window.openProductModal()" class="px-4 py-2.5 rounded-xl bg-boutique-ink text-white text-sm font-medium hover:bg-zinc-800 inline-flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4 text-boutique-gold"></i> Crear Producto
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            contentEl.innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    ${subProducts.map(prod => {
+                        const { finalPrice, netProfit, margin } = calcMetrics(prod.costPrice, prod.basePrice, prod.discount);
+                        const isAvailable = prod.available !== false;
+                        const isProfitable = netProfit > 0;
+                        return `
+                            <article class="bg-white border border-boutique-border rounded-2xl overflow-hidden shadow-2xs hover:shadow-md transition-shadow flex flex-col">
+                                <div class="relative aspect-square bg-boutique-bg overflow-hidden">
+                                    <img src="${prod.image || 'https://placehold.co/600x600/F6F1E8/18181B?text=Maison+Caro'}"
+                                         onerror="this.src='https://placehold.co/600x600/F6F1E8/18181B?text=Sin+Foto'"
+                                         alt="${prod.name}" class="w-full h-full object-cover ${!isAvailable ? 'opacity-65 grayscale-[25%]' : ''}">
+                                    
+                                    ${prod.discount > 0 ? `
+                                        <span class="absolute top-3 left-3 bg-boutique-ink text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-xs">
+                                            -${prod.discount}%
+                                        </span>
+                                    ` : ''}
+
+                                    <!-- Indicador Verde/Rojo clicable -->
+                                    <button onclick="window.toggleProductAvailability('${prod.id}', ${isAvailable})"
+                                            title="Clic para cambiar disponibilidad"
+                                            class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1.5 shadow-xs border transition-all ${isAvailable ? 'bg-emerald-50/95 text-emerald-800 border-emerald-300 hover:bg-emerald-100' : 'bg-red-50/95 text-red-800 border-red-300 hover:bg-red-100'}">
+                                        <span class="w-2.5 h-2.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-red-500'}"></span>
+                                        <span>${isAvailable ? 'Disponible' : 'No disponible'}</span>
+                                    </button>
+                                </div>
+
+                                <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+                                    <div>
+                                        <h4 class="font-semibold text-base text-boutique-ink leading-snug">${prod.name}</h4>
+                                        ${prod.description ? `<p class="text-xs text-boutique-muted mt-1 line-clamp-2">${prod.description}</p>` : ''}
+                                        <div class="mt-2.5 flex items-baseline gap-2">
+                                            <span class="text-lg font-bold text-boutique-ink">${formatCOP(finalPrice)}</span>
+                                            ${prod.discount > 0 ? `<span class="text-xs text-boutique-muted line-through">${formatCOP(prod.basePrice)}</span>` : ''}
+                                        </div>
+                                    </div>
+
+                                    <!-- Finanzas Internas (Modelo Bajo Pedido) -->
+                                    <div class="rounded-xl p-3 border ${isProfitable ? 'bg-boutique-bg border-boutique-border' : 'bg-red-50 border-red-200'} text-xs space-y-1.5">
+                                        <div class="flex justify-between text-boutique-muted">
+                                            <span>Costo proveedor:</span>
+                                            <span class="font-medium text-boutique-ink">${formatCOP(prod.costPrice)}</span>
+                                        </div>
+                                        <div class="flex justify-between items-center pt-1 border-t ${isProfitable ? 'border-boutique-border' : 'border-red-200'}">
+                                            <span class="font-medium ${isProfitable ? 'text-boutique-ink' : 'text-red-700'}">Ganancia real / u:</span>
+                                            <span class="font-bold ${isProfitable ? 'text-emerald-700' : 'text-red-700'}">
+                                                ${formatCOP(netProfit)} (${margin.toFixed(1)}%)
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-center justify-between pt-2 border-t border-boutique-border">
+                                        <span class="text-[11px] text-boutique-muted truncate max-w-[140px]">${prod.updatedBy || 'Admin'}</span>
+                                        <div class="flex items-center gap-1.5">
+                                            <button onclick="window.openProductModal('${prod.id}')" class="px-3 py-1.5 rounded-lg border border-boutique-border text-xs font-medium text-boutique-ink hover:bg-stone-50 flex items-center gap-1">
+                                                <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Editar
+                                            </button>
+                                            <button onclick="window.deleteProduct('${prod.id}')" class="p-1.5 rounded-lg text-boutique-muted hover:text-red-600 hover:bg-red-50" title="Eliminar">
+                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </article>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        // ===================================================================
+        // VISTA 2: CANTIDAD DE PRODUCTOS A LA VENTA
+        // ===================================================================
+        function renderOnSaleView() {
+            const availableProducts = products.filter(p => p.available !== false);
+            const unavailableProducts = products.filter(p => p.available === false);
+
+            const avgMargin = availableProducts.length > 0
+                ? availableProducts.reduce((acc, p) => acc + calcMetrics(p.costPrice, p.basePrice, p.discount).margin, 0) / availableProducts.length
+                : 0;
+
+            document.getElementById('onSaleKpis').innerHTML = `
+                <div class="bg-white border border-boutique-border rounded-2xl p-5 shadow-2xs flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-boutique-muted">Productos Disponibles (A la venta)</span>
+                        <p class="text-3xl font-bold text-emerald-700 mt-1">${availableProducts.length}</p>
+                        <span class="text-[11px] text-emerald-700 font-medium mt-1 block">Activos para compra</span>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                        <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="bg-white border border-boutique-border rounded-2xl p-5 shadow-2xs flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-boutique-muted">No Disponibles (Pausados)</span>
+                        <p class="text-3xl font-bold text-red-600 mt-1">${unavailableProducts.length}</p>
+                        <span class="text-[11px] text-boutique-muted mt-1 block">Agotados o pausados</span>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center">
+                        <i data-lucide="pause-circle" class="w-6 h-6"></i>
+                    </div>
+                </div>
+                <div class="bg-white border border-boutique-border rounded-2xl p-5 shadow-2xs flex items-center justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-boutique-muted">Margen Promedio Activo</span>
+                        <p class="text-3xl font-bold text-boutique-ink mt-1">${avgMargin.toFixed(1)}%</p>
+                        <span class="text-[11px] text-boutique-gold font-medium mt-1 block">Rentabilidad por sobrecosto</span>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-boutique-goldLight text-boutique-gold flex items-center justify-center">
+                        <i data-lucide="percent" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            `;
+
+            document.querySelectorAll('.onsale-filter-btn').forEach(btn => {
+                const active = btn.dataset.filter === onSaleFilterStatus;
+                btn.className = active
+                    ? 'onsale-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-boutique-ink text-white transition-colors'
+                    : 'onsale-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-boutique-bg text-boutique-muted hover:text-boutique-ink transition-colors';
+            });
+
+            let filtered = [...products];
+            if (onSaleFilterStatus === 'available') {
+                filtered = filtered.filter(p => p.available !== false);
+            } else if (onSaleFilterStatus === 'unavailable') {
+                filtered = filtered.filter(p => p.available === false);
+            }
+
+            if (onSaleSearchTerm.trim()) {
+                const q = onSaleSearchTerm.trim().toLowerCase();
+                filtered = filtered.filter(p => {
+                    const cat = categories.find(c => c.id === p.categoryId)?.name || '';
+                    const sub = subcategories.find(s => s.id === p.subcategoryId)?.name || '';
+                    return p.name.toLowerCase().includes(q) || cat.toLowerCase().includes(q) || sub.toLowerCase().includes(q);
+                });
+            }
+
+            const listContainer = document.getElementById('onSaleListContainer');
+            if (filtered.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-white border border-dashed border-boutique-border rounded-2xl p-10 text-center">
+                        <p class="font-medium text-boutique-ink">No hay productos que coincidan con la búsqueda</p>
+                        <p class="text-xs text-boutique-muted mt-1">Cambia los filtros o crea productos desde el catálogo.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = filtered.map(prod => {
+                const { finalPrice, netProfit, margin } = calcMetrics(prod.costPrice, prod.basePrice, prod.discount);
+                const isAvailable = prod.available !== false;
+                const catName = categories.find(c => c.id === prod.categoryId)?.name || 'Categoría';
+                const subName = subcategories.find(s => s.id === prod.subcategoryId)?.name || 'Subcategoría';
+
+                return `
+                    <div class="bg-white border border-boutique-border rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs hover:border-boutique-gold/50 transition-colors">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <img src="${prod.image || 'https://placehold.co/120x120/F6F1E8/18181B?text=MC'}"
+                                 onerror="this.src='https://placehold.co/120x120/F6F1E8/18181B?text=MC'"
+                                 alt="${prod.name}" class="w-16 h-16 rounded-xl object-cover border border-boutique-border shrink-0 ${!isAvailable ? 'opacity-60' : ''}">
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-boutique-gold block">
+                                    ${catName} &rsaquo; ${subName}
+                                </span>
+                                <h4 class="font-semibold text-base text-boutique-ink truncate">${prod.name}</h4>
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs">
+                                    <span class="text-boutique-muted">Costo: <strong class="text-boutique-ink">${formatCOP(prod.costPrice)}</strong></span>
+                                    <span class="text-boutique-muted">Público: <strong class="text-boutique-ink">${formatCOP(finalPrice)}</strong> ${prod.discount > 0 ? `<span class="text-red-600 font-semibold">(-${prod.discount}%)</span>` : ''}</span>
+                                    <span class="text-emerald-700 font-semibold">Ganancia real: +${formatCOP(netProfit)} (${margin.toFixed(0)}%)</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-3 pt-3 sm:pt-0 border-t sm:border-t-0 border-boutique-border shrink-0">
+                            <button onclick="window.toggleProductAvailability('${prod.id}', ${isAvailable})"
+                                    class="px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 border transition-all ${isAvailable ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100' : 'bg-red-50 text-red-800 border-red-300 hover:bg-red-100'}">
+                                <span class="w-2.5 h-2.5 rounded-full ${isAvailable ? 'bg-emerald-500' : 'bg-red-500'}"></span>
+                                <span>${isAvailable ? 'Disponible' : 'No disponible'}</span>
+                            </button>
+                            <button onclick="window.jumpToEditProduct('${prod.categoryId}', '${prod.subcategoryId}', '${prod.id}')" class="p-2 rounded-xl border border-boutique-border text-boutique-muted hover:text-boutique-ink hover:bg-stone-50" title="Editar producto">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ===================================================================
+        // VISTA 3: VENTAS Y FINANZAS REALES (SIN INVENTARIO PRECOMPRADO)
+        // ===================================================================
+        function renderFinanceView() {
+            let totalRevenue = 0;
+            let totalCostAndFees = 0;
+            let totalNetProfit = 0;
+
+            sales.forEach(s => {
+                totalRevenue += Number(s.totalRevenue) || 0;
+                totalCostAndFees += Number(s.totalCost) || 0;
+                totalNetProfit += Number(s.netProfit) || 0;
+            });
+
+            const avgMargin = totalRevenue > 0 ? (totalNetProfit / totalRevenue) * 100 : 0;
+
+            document.getElementById('financeKpis').innerHTML = `
+                <div class="bg-white border border-boutique-border rounded-2xl p-5 shadow-2xs">
+                    <span class="text-xs font-medium text-boutique-muted">Ventas Brutas Cobradas</span>
+                    <p class="text-2xl font-bold text-boutique-ink mt-1.5">${formatCOP(totalRevenue)}</p>
+                    <span class="text-[11px] text-boutique-muted mt-1 block">Pagado por clientes (${sales.length} pedidos)</span>
+                </div>
+                <div class="bg-white border border-boutique-border rounded-2xl p-5 shadow-2xs">
+                    <span class="text-xs font-medium text-boutique-muted">Pago a Proveedores + Gastos</span>
+                    <p class="text-2xl font-bold text-boutique-ink mt-1.5">${formatCOP(totalCostAndFees)}</p>
+                    <span class="text-[11px] text-boutique-muted mt-1 block">$ 0 invertido antes de vender</span>
+                </div>
+                <div class="bg-white border border-boutique-border rounded-2xl p-5 shadow-2xs">
+                    <span class="text-xs font-medium text-boutique-muted">Ganancia Neta Real (Sobrecosto)</span>
+                    <p class="text-2xl font-bold ${totalNetProfit >= 0 ? 'text-emerald-700' : 'text-red-600'} mt-1.5">${formatCOP(totalNetProfit)}</p>
+                    <span class="text-[11px] text-emerald-700 font-medium mt-1 block">Sobrecosto neto libre para socios</span>
+                </div>
+                <div class="bg-white border border-boutique-border rounded-2xl p-5 shadow-2xs">
+                    <span class="text-xs font-medium text-boutique-muted">Margen Promedio Real</span>
+                    <p class="text-2xl font-bold text-boutique-ink mt-1.5">${avgMargin.toFixed(1)}%</p>
+                    <span class="text-[11px] text-boutique-gold font-medium mt-1 block">Rentabilidad real sobre ventas</span>
+                </div>
+            `;
+
+            document.getElementById('salesCountBadge').textContent = `${sales.length} ${sales.length === 1 ? 'venta' : 'ventas'}`;
+
+            const tbody = document.getElementById('salesTableBody');
+            if (sales.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-boutique-muted">Aún no hay ventas registradas. Haz clic en "+ Registrar Venta".</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = sales.map(sale => `
+                <tr class="hover:bg-stone-50/70 transition-colors">
+                    <td class="py-3.5 px-6">
+                        <span class="font-semibold text-boutique-ink block">${sale.productName}</span>
+                        <span class="text-[11px] text-boutique-muted">${sale.date || ''} • Por ${sale.recordedBy || 'Socio'}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-center font-medium">${sale.quantity}</td>
+                    <td class="py-3.5 px-4 text-right font-medium text-boutique-ink">${formatCOP(sale.totalRevenue)}</td>
+                    <td class="py-3.5 px-4 text-right text-boutique-muted">${formatCOP(sale.totalCost)}</td>
+                    <td class="py-3.5 px-4 text-right font-bold ${sale.netProfit >= 0 ? 'text-emerald-700' : 'text-red-600'}">
+                        +${formatCOP(sale.netProfit)}
+                    </td>
+                    <td class="py-3.5 px-6 text-right">
+                        <button onclick="window.deleteSale('${sale.id}')" class="p-1.5 rounded-lg text-boutique-muted hover:text-red-600 hover:bg-red-50" title="Eliminar registro">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // ===================================================================
+        // VISTA 4: PERFIL DE ADMINISTRADOR
+        // ===================================================================
+        function renderProfileView() {
+            if (!currentUser) return;
+            const email = currentUser.email || 'socio@maisoncaro.com';
+            const displayName = currentUser.displayName || 'Administrador Maison Caro';
+            const providerId = currentUser.providerData?.[0]?.providerId || 'password';
+            const isGoogle = providerId === 'google.com';
+
+            document.getElementById('profileAvatar').textContent = email.slice(0, 2).toUpperCase();
+            document.getElementById('profileDisplayName').textContent = displayName;
+            document.getElementById('profileEmailText').textContent = email;
+            document.getElementById('profileProviderBadge').textContent = isGoogle ? 'Cuenta Google' : 'Correo y Contraseña';
+
+            const resetEmailInput = document.getElementById('profileResetEmailInput');
+            if (!resetEmailInput.value) {
+                resetEmailInput.value = email;
+            }
+
+            const googleNotice = document.getElementById('googlePasswordNotice');
+            const changeForm = document.getElementById('changePasswordForm');
+            if (isGoogle) {
+                googleNotice.classList.remove('hidden');
+                changeForm.classList.add('opacity-50', 'pointer-events-none');
+            } else {
+                googleNotice.classList.add('hidden');
+                changeForm.classList.remove('opacity-50', 'pointer-events-none');
+            }
+        }
+
+        // ===================================================================
+        // 6. ACCIONES CRUD EN FIRESTORE
+        // ===================================================================
+        window.goToCategories = () => {
+            selectedCategoryId = null;
+            selectedSubcategoryId = null;
+            currentView = 'catalog';
+            renderAll();
+        };
+
+        window.selectCategoryFromSidebar = (catId) => {
+            selectedCategoryId = catId;
+            selectedSubcategoryId = null;
+            currentView = 'catalog';
+            renderAll();
+        };
+
+        window.enterCategory = (catId) => {
+            selectedCategoryId = catId;
+            selectedSubcategoryId = null;
+            renderAll();
+        };
+
+        window.enterSubcategory = (subId) => {
+            selectedSubcategoryId = subId;
+            renderAll();
+        };
+
+        window.moveCategory = async (index, dir) => {
+            const target = index + dir;
+            if (target < 0 || target >= categories.length) return;
+            try {
+                const batch = writeBatch(db);
+                const catA = categories[index];
+                const catB = categories[target];
+                const orderA = catA.order ?? index + 1;
+                const orderB = catB.order ?? target + 1;
+                batch.update(doc(db, 'categories', catA.id), { order: orderB });
+                batch.update(doc(db, 'categories', catB.id), { order: orderA === orderB ? orderB + dir : orderA });
+                await batch.commit();
+            } catch (err) {
+                showToast(translateFirebaseError(err), 'error');
+            }
+        };
+
+        window.moveSubcategory = async (catId, index, dir) => {
+            const catSubs = subcategories.filter(s => s.categoryId === catId);
+            const target = index + dir;
+            if (target < 0 || target >= catSubs.length) return;
+            try {
+                const batch = writeBatch(db);
+                const subA = catSubs[index];
+                const subB = catSubs[target];
+                const orderA = subA.order ?? index + 1;
+                const orderB = subB.order ?? target + 1;
+                batch.update(doc(db, 'subcategories', subA.id), { order: orderB });
+                batch.update(doc(db, 'subcategories', subB.id), { order: orderA === orderB ? orderB + dir : orderA });
+                await batch.commit();
+            } catch (err) {
+                showToast(translateFirebaseError(err), 'error');
+            }
+        };
+
+        window.deleteCategory = (catId) => {
+            const cat = categories.find(c => c.id === catId);
+            if (!cat) return;
+            askConfirmation(`¿Eliminar "${cat.name}"?`, 'Se eliminarán también sus subcategorías y productos en Firestore.', async () => {
+                try {
+                    const batch = writeBatch(db);
+                    batch.delete(doc(db, 'categories', catId));
+                    subcategories.filter(s => s.categoryId === catId).forEach(s => batch.delete(doc(db, 'subcategories', s.id)));
+                    products.filter(p => p.categoryId === catId).forEach(p => batch.delete(doc(db, 'products', p.id)));
+                    await batch.commit();
+                    showToast('Categoría eliminada');
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+        };
+
+        window.openAddSubcategoryModal = () => {
+            document.getElementById('subcategoryForm').reset();
+            openModal('subcategoryModal');
+            document.getElementById('subcategoryNameInput').focus();
+        };
+
+        window.openBulkDiscountModal = () => {
+            document.getElementById('bulkDiscountInput').value = 10;
+            openModal('bulkDiscountModal');
+        };
+
+        window.deleteSubcategory = (subId) => {
+            const sub = subcategories.find(s => s.id === subId);
+            if (!sub) return;
+            askConfirmation(`¿Eliminar "${sub.name}"?`, 'Se borrarán todos los productos de esta subcategoría.', async () => {
+                try {
+                    const batch = writeBatch(db);
+                    batch.delete(doc(db, 'subcategories', subId));
+                    products.filter(p => p.subcategoryId === subId).forEach(p => batch.delete(doc(db, 'products', p.id)));
+                    await batch.commit();
+                    showToast('Subcategoría eliminada');
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+        };
+
+        window.toggleProductAvailability = async (prodId, currentAvailable) => {
+            try {
+                await updateDoc(doc(db, 'products', prodId), {
+                    available: !currentAvailable,
+                    updatedBy: currentUser?.email || 'Admin',
+                    updatedAt: serverTimestamp()
+                });
+                showToast(!currentAvailable ? 'Producto marcado como Disponible' : 'Producto marcado como No disponible');
+            } catch (err) {
+                showToast(translateFirebaseError(err), 'error');
+            }
+        };
+
+        window.jumpToEditProduct = (catId, subId, prodId) => {
+            selectedCategoryId = catId;
+            selectedSubcategoryId = subId;
+            currentView = 'catalog';
+            renderAll();
+            window.openProductModal(prodId);
+        };
+
+        function setModalAvailabilityUI(isAvailable) {
+            const btn = document.getElementById('availabilityToggleBtn');
+            const dot = document.getElementById('availabilityDot');
+            const text = document.getElementById('availabilityText');
+            btn.dataset.available = isAvailable ? 'true' : 'false';
+            if (isAvailable) {
+                btn.className = 'w-full py-2.5 px-3 rounded-xl border font-semibold text-xs flex items-center justify-center gap-2 transition-all bg-emerald-50 border-emerald-300 text-emerald-800';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                text.textContent = 'Disponible';
+            } else {
+                btn.className = 'w-full py-2.5 px-3 rounded-xl border font-semibold text-xs flex items-center justify-center gap-2 transition-all bg-red-50 border-red-300 text-red-800';
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+                text.textContent = 'No disponible';
+            }
+        }
+
+        window.openProductModal = (prodId = null) => {
+            const form = document.getElementById('productForm');
+            form.reset();
+            document.getElementById('editProductId').value = '';
+            tempUploadedImage = '';
+
+            const preview = document.getElementById('productImagePreview');
+            const placeholder = document.getElementById('productImagePlaceholder');
+
+            if (prodId) {
+                const prod = products.find(p => p.id === prodId);
+                if (prod) {
+                    document.getElementById('productModalTitle').textContent = 'Editar Producto';
+                    document.getElementById('editProductId').value = prod.id;
+                    document.getElementById('productNameInput').value = prod.name;
+                    document.getElementById('productDescInput').value = prod.description || '';
+                    document.getElementById('productCostInput').value = prod.costPrice;
+                    document.getElementById('productPriceInput').value = prod.basePrice;
+                    document.getElementById('productDiscountInput').value = prod.discount || 0;
+                    setModalAvailabilityUI(prod.available !== false);
+
+                    tempUploadedImage = prod.image || '';
+                    if (tempUploadedImage) {
+                        preview.src = tempUploadedImage;
+                        preview.classList.remove('hidden');
+                        placeholder.classList.add('hidden');
+                        if (tempUploadedImage.startsWith('http')) {
+                            document.getElementById('productImageUrlInput').value = tempUploadedImage;
+                        }
+                    } else {
+                        preview.classList.add('hidden');
+                        placeholder.classList.remove('hidden');
+                    }
+                }
+            } else {
+                document.getElementById('productModalTitle').textContent = 'Crear Producto';
+                setModalAvailabilityUI(true);
+                preview.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+
+            updateLiveCalculator();
+            openModal('productModal');
+        };
+
+        window.deleteProduct = (prodId) => {
+            const prod = products.find(p => p.id === prodId);
+            if (!prod) return;
+            askConfirmation(`¿Eliminar "${prod.name}"?`, 'Se eliminará permanentemente de Firestore.', async () => {
+                try {
+                    await deleteDoc(doc(db, 'products', prodId));
+                    showToast('Producto eliminado');
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+        };
+
+        window.deleteSale = (saleId) => {
+            askConfirmation('¿Eliminar registro de venta?', 'Se restará de las finanzas reales.', async () => {
+                try {
+                    await deleteDoc(doc(db, 'sales', saleId));
+                    showToast('Registro de venta eliminado');
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+        };
+
+        function updateLiveCalculator() {
+            const cost = document.getElementById('productCostInput').value;
+            const base = document.getElementById('productPriceInput').value;
+            const disc = document.getElementById('productDiscountInput').value;
+            const { finalPrice, netProfit, margin } = calcMetrics(cost, base, disc);
+
+            document.getElementById('calcFinalPrice').textContent = formatCOP(finalPrice);
+            document.getElementById('calcNetProfit').textContent = formatCOP(netProfit);
+            document.getElementById('calcMargin').textContent = `${margin.toFixed(1)}%`;
+
+            const box = document.getElementById('liveCalcBox');
+            const badge = document.getElementById('liveCalcBadge');
+            const warning = document.getElementById('calcWarning');
+            const profitEl = document.getElementById('calcNetProfit');
+            const marginEl = document.getElementById('calcMargin');
+
+            if ((Number(base) > 0 || Number(cost) > 0) && netProfit <= 0) {
+                box.className = 'rounded-xl p-4 border border-red-300 bg-red-50 transition-colors';
+                badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-red-200 text-red-900';
+                badge.textContent = 'Pérdida';
+                profitEl.className = 'text-sm sm:text-base font-bold text-red-700';
+                marginEl.className = 'text-sm sm:text-base font-bold text-red-700';
+                warning.classList.remove('hidden');
+            } else {
+                box.className = 'rounded-xl p-4 border border-boutique-border bg-boutique-bg transition-colors';
+                badge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                badge.textContent = 'Rentable';
+                profitEl.className = 'text-sm sm:text-base font-bold text-emerald-700';
+                marginEl.className = 'text-sm sm:text-base font-bold text-emerald-700';
+                warning.classList.add('hidden');
+            }
+        }
+
+        // Compresión de imagen con HTML5 Canvas (máx 600px, JPEG 0.72)
+        function compressImageFile(file, maxWidth = 600, quality = 0.72) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxWidth) {
+                            h = Math.round((h * maxWidth) / w);
+                            w = maxWidth;
+                        }
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ===================================================================
+        // 7. EVENTOS DE AUTENTICACIÓN E INTERFAZ
+        // ===================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            onAuthStateChanged(auth, (user) => {
+                document.getElementById('bootLoader').classList.add('hidden');
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('authScreen').classList.add('hidden');
+                    const appEl = document.getElementById('adminApp');
+                    appEl.classList.remove('hidden');
+                    appEl.classList.add('flex');
+                    startRealtimeSync();
+                } else {
+                    currentUser = null;
+                    stopRealtimeSync();
+                    const appEl = document.getElementById('adminApp');
+                    appEl.classList.add('hidden');
+                    appEl.classList.remove('flex');
+                    document.getElementById('authScreen').classList.remove('hidden');
+                    lucide.createIcons();
+                }
+            });
+
+            // Login con Correo y Contraseña
+            document.getElementById('loginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const errorBox = document.getElementById('authErrorBox');
+                const errorText = document.getElementById('authErrorText');
+                errorBox.classList.add('hidden');
+
+                const email = document.getElementById('loginEmail').value.trim();
+                const pass = document.getElementById('loginPassword').value;
+                const btn = document.getElementById('loginSubmitBtn');
+                btn.disabled = true;
+                btn.textContent = 'Verificando...';
+
+                try {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                    showToast('Bienvenido a Maison Caro');
+                } catch (err) {
+                    errorText.textContent = translateFirebaseError(err);
+                    errorBox.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Iniciar Sesión';
+                }
+            });
+
+            // Login con Google
+            document.getElementById('googleLoginBtn').addEventListener('click', async () => {
+                const errorBox = document.getElementById('authErrorBox');
+                const errorText = document.getElementById('authErrorText');
+                errorBox.classList.add('hidden');
+
+                try {
+                    await signInWithPopup(auth, googleProvider);
+                    showToast('Sesión iniciada con Google');
+                } catch (err) {
+                    errorText.textContent = translateFirebaseError(err);
+                    errorBox.classList.remove('hidden');
+                }
+            });
+
+            // Recuperar contraseña desde Login
+            document.getElementById('forgotPasswordTriggerBtn').addEventListener('click', () => {
+                document.getElementById('loginResetEmailInput').value = document.getElementById('loginEmail').value.trim();
+                openModal('resetPasswordModal');
+            });
+
+            document.getElementById('loginResetPasswordForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('loginResetEmailInput').value.trim();
+                try {
+                    await sendPasswordResetEmail(auth, email);
+                    closeModal('resetPasswordModal');
+                    showToast(`Enlace de recuperación enviado a ${email}`);
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+
+            // Cerrar Sesión
+            document.getElementById('logoutBtn').addEventListener('click', async () => {
+                await signOut(auth);
+                showToast('Sesión cerrada');
+            });
+
+            // Menú móvil
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const toggleSidebar = (open) => {
+                sidebar.classList.toggle('-translate-x-full', !open);
+                overlay.classList.toggle('hidden', !open);
+            };
+            document.getElementById('mobileMenuBtn').addEventListener('click', () => toggleSidebar(true));
+            document.getElementById('closeSidebarBtn').addEventListener('click', () => toggleSidebar(false));
+            overlay.addEventListener('click', () => toggleSidebar(false));
+
+            // Navegación Lateral
+            document.getElementById('navCatalogBtn').addEventListener('click', () => {
+                currentView = 'catalog';
+                toggleSidebar(false);
+                renderAll();
+            });
+            document.getElementById('navOnSaleBtn').addEventListener('click', () => {
+                currentView = 'onSale';
+                toggleSidebar(false);
+                renderAll();
+            });
+            document.getElementById('navFinanceBtn').addEventListener('click', () => {
+                currentView = 'finance';
+                toggleSidebar(false);
+                renderAll();
+            });
+            document.getElementById('navProfileBtn').addEventListener('click', () => {
+                currentView = 'profile';
+                toggleSidebar(false);
+                renderAll();
+            });
+
+            // Perfil: Cambiar Contraseña
+            document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const currentPass = document.getElementById('currentPasswordInput').value;
+                const newPass = document.getElementById('newPasswordInput').value;
+                const confirmPass = document.getElementById('confirmNewPasswordInput').value;
+
+                if (newPass !== confirmPass) {
+                    showToast('La nueva contraseña y su confirmación no coinciden', 'error');
+                    return;
+                }
+                try {
+                    const user = auth.currentUser;
+                    const credential = EmailAuthProvider.credential(user.email, currentPass);
+                    await reauthenticateWithCredential(user, credential);
+                    await updatePassword(user, newPass);
+                    e.target.reset();
+                    showToast('Contraseña actualizada correctamente');
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+
+            // Perfil: Recuperar Contraseña
+            document.getElementById('profileResetPasswordForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('profileResetEmailInput').value.trim();
+                try {
+                    await sendPasswordResetEmail(auth, email);
+                    showToast(`Correo de recuperación enviado a ${email}`);
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+
+            // Filtros en Vista "Cantidad de productos a la venta"
+            document.querySelectorAll('.onsale-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    onSaleFilterStatus = btn.dataset.filter;
+                    renderOnSaleView();
+                    lucide.createIcons();
+                });
+            });
+            document.getElementById('onSaleSearchInput').addEventListener('input', (e) => {
+                onSaleSearchTerm = e.target.value;
+                renderOnSaleView();
+                lucide.createIcons();
+            });
+
+            // Modales: Cerrar y Confirmar
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', () => closeModal(btn.dataset.target));
+            });
+            document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+                if (typeof pendingDeleteAction === 'function') await pendingDeleteAction();
+                pendingDeleteAction = null;
+                closeModal('confirmModal');
+            });
+
+            // Botón "+ Añadir Categoría"
+            document.getElementById('openAddCategoryBtn').addEventListener('click', () => {
+                document.getElementById('categoryForm').reset();
+                document.getElementById('categoryOrderInput').value = categories.length + 1;
+                document.getElementById('autoSubHombre').checked = true;
+                document.getElementById('autoSubMujer').checked = true;
+                document.getElementById('autoSubUnisex').checked = true;
+                toggleSidebar(false);
+                openModal('categoryModal');
+                document.getElementById('categoryNameInput').focus();
+            });
+
+            // Crear Categoría en Firestore
+            document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('categoryNameInput').value.trim();
+                const order = Number(document.getElementById('categoryOrderInput').value) || (categories.length + 1);
+                if (!name) return;
+
+                try {
+                    const catRef = await addDoc(collection(db, 'categories'), {
+                        name,
+                        order,
+                        createdAt: serverTimestamp()
+                    });
+
+                    const autoList = [];
+                    if (document.getElementById('autoSubHombre').checked) autoList.push('Hombre');
+                    if (document.getElementById('autoSubMujer').checked) autoList.push('Mujer');
+                    if (document.getElementById('autoSubUnisex').checked) autoList.push('Unisex');
+
+                    if (autoList.length > 0) {
+                        const batch = writeBatch(db);
+                        autoList.forEach((subName, i) => {
+                            const subRef = doc(collection(db, 'subcategories'));
+                            batch.set(subRef, {
+                                categoryId: catRef.id,
+                                name: subName,
+                                order: i + 1,
+                                createdAt: serverTimestamp()
+                            });
+                        });
+                        await batch.commit();
+                    }
+
+                    currentView = 'catalog';
+                    selectedCategoryId = null;
+                    selectedSubcategoryId = null;
+                    closeModal('categoryModal');
+                    showToast(`Categoría "${name}" creada`);
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+
+            // Sugerencias rápidas subcategoría
+            document.querySelectorAll('.quick-sub-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('subcategoryNameInput').value = btn.textContent;
+                });
+            });
+
+            // Crear Subcategoría en Firestore
+            document.getElementById('subcategoryForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('subcategoryNameInput').value.trim();
+                if (!name || !selectedCategoryId) return;
+
+                const currentSubs = subcategories.filter(s => s.categoryId === selectedCategoryId);
+                try {
+                    await addDoc(collection(db, 'subcategories'), {
+                        categoryId: selectedCategoryId,
+                        name,
+                        order: currentSubs.length + 1,
+                        createdAt: serverTimestamp()
+                    });
+                    closeModal('subcategoryModal');
+                    showToast(`Subcategoría "${name}" creada`);
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+
+            // Descuento Masivo a Categoría
+            document.querySelectorAll('.bulk-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('bulkDiscountInput').value = btn.dataset.val;
+                });
+            });
+
+            document.getElementById('bulkDiscountForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!selectedCategoryId) return;
+                const disc = Math.min(Math.max(Number(document.getElementById('bulkDiscountInput').value) || 0, 0), 95);
+                const catProducts = products.filter(p => p.categoryId === selectedCategoryId);
+
+                if (catProducts.length === 0) {
+                    closeModal('bulkDiscountModal');
+                    showToast('Esta categoría aún no tiene productos', 'error');
+                    return;
+                }
+
+                try {
+                    const batch = writeBatch(db);
+                    catProducts.forEach(p => {
+                        batch.update(doc(db, 'products', p.id), {
+                            discount: disc,
+                            updatedBy: currentUser?.email || 'Admin',
+                            updatedAt: serverTimestamp()
+                        });
+                    });
+                    await batch.commit();
+                    closeModal('bulkDiscountModal');
+                    showToast(`Descuento del ${disc}% aplicado a ${catProducts.length} productos`);
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+
+            // Toggle Disponibilidad Verde/Rojo en Modal de Producto
+            document.getElementById('availabilityToggleBtn').addEventListener('click', () => {
+                const current = document.getElementById('availabilityToggleBtn').dataset.available === 'true';
+                setModalAvailabilityUI(!current);
+            });
+
+            // Botones rápidos de descuento en Modal Producto
+            document.querySelectorAll('.disc-preset-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('productDiscountInput').value = btn.dataset.disc;
+                    updateLiveCalculator();
+                });
+            });
+
+            // Subida de foto comprimida o URL
+            document.getElementById('productImageInput').addEventListener('change', async (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                try {
+                    tempUploadedImage = await compressImageFile(file, 600, 0.72);
+                    const preview = document.getElementById('productImagePreview');
+                    preview.src = tempUploadedImage;
+                    preview.classList.remove('hidden');
+                    document.getElementById('productImagePlaceholder').classList.add('hidden');
+                } catch (err) {
+                    showToast('No se pudo procesar la fotografía', 'error');
+                }
+            });
+
+            document.getElementById('productImageUrlInput').addEventListener('input', (e) => {
+                const url = e.target.value.trim();
+                if (url) {
+                    tempUploadedImage = url;
+                    const preview = document.getElementById('productImagePreview');
+                    preview.src = url;
+                    preview.classList.remove('hidden');
+                    document.getElementById('productImagePlaceholder').classList.add('hidden');
+                }
+            });
+
+            ['productCostInput', 'productPriceInput', 'productDiscountInput'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateLiveCalculator);
+            });
+
+            // Guardar Producto en Firestore
+            document.getElementById('productForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!selectedCategoryId || !selectedSubcategoryId) return;
+
+                const editId = document.getElementById('editProductId').value;
+                const isAvailable = document.getElementById('availabilityToggleBtn').dataset.available === 'true';
+                const btn = document.getElementById('saveProductBtn');
+                btn.disabled = true;
+                btn.textContent = 'Guardando...';
+
+                const payload = {
+                    categoryId: selectedCategoryId,
+                    subcategoryId: selectedSubcategoryId,
+                    name: document.getElementById('productNameInput').value.trim(),
+                    description: document.getElementById('productDescInput').value.trim(),
+                    costPrice: Number(document.getElementById('productCostInput').value) || 0,
+                    basePrice: Number(document.getElementById('productPriceInput').value) || 0,
+                    discount: Number(document.getElementById('productDiscountInput').value) || 0,
+                    available: isAvailable,
+                    image: tempUploadedImage || 'https://placehold.co/600x600/F6F1E8/18181B?text=Maison+Caro',
+                    updatedBy: currentUser?.email || 'Admin',
+                    updatedAt: serverTimestamp()
+                };
+
+                try {
+                    if (editId) {
+                        await updateDoc(doc(db, 'products', editId), payload);
+                        showToast('Producto actualizado en Firestore');
+                    } else {
+                        payload.createdAt = serverTimestamp();
+                        await addDoc(collection(db, 'products'), payload);
+                        showToast('Producto creado en Firestore');
+                    }
+                    closeModal('productModal');
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar Producto';
+                }
+            });
+
+            // Modal Registrar Venta Concretada
+            const updateSalePreview = () => {
+                const prodId = document.getElementById('saleProductSelect').value;
+                const qty = Math.max(1, Number(document.getElementById('saleQtyInput').value) || 1);
+                const extra = Number(document.getElementById('saleExtraCostInput').value) || 0;
+                const prod = products.find(p => p.id === prodId);
+
+                if (!prod) {
+                    document.getElementById('salePreviewRevenue').textContent = '$ 0';
+                    document.getElementById('salePreviewCost').textContent = '$ 0';
+                    document.getElementById('salePreviewProfit').textContent = '$ 0';
+                    return;
+                }
+
+                const { finalPrice } = calcMetrics(prod.costPrice, prod.basePrice, prod.discount);
+                const totalRevenue = finalPrice * qty;
+                const totalCost = (Number(prod.costPrice) || 0) * qty + extra;
+                const netProfit = totalRevenue - totalCost;
+
+                document.getElementById('salePreviewRevenue').textContent = formatCOP(totalRevenue);
+                document.getElementById('salePreviewCost').textContent = formatCOP(totalCost);
+                document.getElementById('salePreviewProfit').textContent = formatCOP(netProfit);
+            };
+
+            document.getElementById('openRecordSaleBtn').addEventListener('click', () => {
+                if (products.length === 0) {
+                    showToast('Primero crea al menos un producto en el catálogo', 'error');
+                    return;
+                }
+                const select = document.getElementById('saleProductSelect');
+                select.innerHTML = products.map(p => {
+                    const { finalPrice } = calcMetrics(p.costPrice, p.basePrice, p.discount);
+                    return `<option value="${p.id}">${p.name} (${formatCOP(finalPrice)})</option>`;
+                }).join('');
+                document.getElementById('saleQtyInput').value = 1;
+                document.getElementById('saleExtraCostInput').value = 0;
+                updateSalePreview();
+                openModal('recordSaleModal');
+            });
+
+            ['saleProductSelect', 'saleQtyInput', 'saleExtraCostInput'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateSalePreview);
+            });
+
+            document.getElementById('recordSaleForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const prodId = document.getElementById('saleProductSelect').value;
+                const qty = Math.max(1, Number(document.getElementById('saleQtyInput').value) || 1);
+                const extra = Number(document.getElementById('saleExtraCostInput').value) || 0;
+                const prod = products.find(p => p.id === prodId);
+                if (!prod) return;
+
+                const { finalPrice } = calcMetrics(prod.costPrice, prod.basePrice, prod.discount);
+                const totalRevenue = finalPrice * qty;
+                const totalCost = (Number(prod.costPrice) || 0) * qty + extra;
+                const netProfit = totalRevenue - totalCost;
+
+                try {
+                    await addDoc(collection(db, 'sales'), {
+                        date: new Date().toLocaleDateString('es-CO'),
+                        productId: prod.id,
+                        productName: prod.name,
+                        quantity: qty,
+                        unitPriceSold: finalPrice,
+                        unitSupplierCost: Number(prod.costPrice) || 0,
+                        extraCost: extra,
+                        totalRevenue,
+                        totalCost,
+                        netProfit,
+                        recordedBy: currentUser?.email || 'Admin',
+                        createdAt: serverTimestamp()
+                    });
+                    closeModal('recordSaleModal');
+                    showToast('Venta registrada en finanzas reales');
+                } catch (err) {
+                    showToast(translateFirebaseError(err), 'error');
+                }
+            });
+
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
